@@ -130,3 +130,10 @@ Update MF-312's status and the account move plan's Stage 7 line. The coordinator
 - **B deployed.** PROD's listing cache was last refreshed 10/30 with Wix-hosted photos, and two of the three
   active rentals were missing. Ivy PR #65 switches it to the site feed on midgettfite.com and was deployed from
   beacon. All 213 test files pass. Confirmed at the 15:00 UTC refresh: all 10 residential listings came from the feed with photos on midgettfite.com, and the two missing rentals are back. Removed the 2 leftover rows that still had Wix photos (listings no longer on the site). Nothing in the cache points at Wix now. Still to do: remove the Wix reader after a week on the feed (about 12/5).
+
+## Progress, 2026-11-30 (coordinator, read-only checks)
+- **C:** whois still shows Wix as registrar with `pendingTransfer` (since 11/28). Dan clicking Wix's approval email would finish it sooner; otherwise it completes by itself by about 12/5.
+- **B:** on the feed since 11/28. Removing the Wix reader is due about 12/5.
+- **G:** not done. `m.midgettfite.com` still points at `www42.wixdns.net`.
+- **D, E, F:** not started. F waits for C.
+- Now a card on the Jasper board ("Getting off Wix"), so it's tracked with the other website stories.
