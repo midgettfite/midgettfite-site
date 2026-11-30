@@ -137,3 +137,96 @@ Update MF-312's status and the account move plan's Stage 7 line. The coordinator
 - **G:** not done. `m.midgettfite.com` still points at `www42.wixdns.net`.
 - **D, E, F:** not started. F waits for C.
 - Now a card on the Jasper board ("Getting off Wix"), so it's tracked with the other website stories.
+
+## Clean-up steps, 2026-11-30 (worker session, read-only checks; nothing was changed)
+
+### B6. Remove Ivy's Wix reader: ready, deploy on or after 12/5
+- **Checked 11/30:** PROD's listing cache has 10 rows, every photo on `midgettfite.com`, none on `wixstatic.com`,
+  all refreshed at 16:00 UTC. The worker's logs since the 11/28 switch have no feed failure and no fallback to the
+  Wix page. (The logs keep 1 call in 10, so this is a strong sign, not proof. The fresh cache is the other half:
+  a fallback to the Wix page would find nothing and leave the cache's time unchanged.)
+- **Built:** [Ivy PR #66](https://github.com/midgettfite/ivy-voice-assistant/pull/66). It removes the Wix reader and the `LISTINGS_SOURCE` switch; the website feed is
+  the only source. If the feed is down, Ivy keeps the last good photos and still sends the email from the
+  Vacancies tab, and it never sends an empty one.
+- **Deploy from beacon on or after 12/5**, and only if the logs still show no `[MF-313]` errors. The PR says how.
+
+### G. DNS clean-up (beacon, 10 minutes)
+Checked 11/30 from public DNS (`dig`) and a read-only listing of both zones.
+
+**Where:**
+- `midgettfite.com` is in **Steve's Found by Ford** Cloudflare account today (it moves to M&F's in task H).
+- `investment-property-management-tn.com` is in **M&F's** Cloudflare account.
+
+**Nothing uses these.** None of them appears in the code of Ivy, midgettfite-site or Jasper (only in old notes).
+The GoDaddy mail system they point at was replaced by Zoho on 10/01, and three of them (`webmail`, `mobilemail`,
+`pda`) point at names that no longer exist.
+
+In Cloudflare: **Websites → midgettfite.com → DNS → Records**, find each record by name, then **Edit → Delete**.
+
+- [ ] `m.midgettfite.com`, CNAME → `www42.wixdns.net` (Wix's old mobile site). Delete.
+- [ ] `email.midgettfite.com`, CNAME → `email.secureserver.net` (GoDaddy webmail). Delete.
+- [ ] `e.midgettfite.com`, CNAME → `email.secureserver.net` (GoDaddy webmail, short name). Delete.
+- [ ] `pop.midgettfite.com`, CNAME → `pop.secureserver.net` (GoDaddy POP mail). Delete.
+- [ ] `webmail.midgettfite.com`, CNAME → `webmail.secureserver.net` (GoDaddy webmail; the target is gone). Delete.
+- [ ] `mobilemail.midgettfite.com`, CNAME → `mobilemail-v01.prod.mesa1.secureserver.net` (GoDaddy; target gone). Delete.
+- [ ] `pda.midgettfite.com`, CNAME → `mobilemail-v01.prod.mesa1.secureserver.net` (GoDaddy; target gone). Delete.
+
+**Leave these alone:** `mail`, `vps`, `imap`, `smtp` (Dan's mail server), the three Zoho MX records, SPF, the
+Zoho and Telnyx verification TXT records, `zmail._domainkey`, `dkim._domainkey` and `telnyx1._domainkey` (DKIM),
+`_dmarc`, and the `@`, `www`, `ivy`, `privacy`, `jasper`, `office`, `crm` and `jasper-box` records.
+
+**The old domain (Steve's call; not part of the delete list above):**
+- [ ] `investment-property-management-tn.com`, MX → `webmail1.sitebuildit.com`. A leftover from an even older host
+  (SiteBuildIt), not Wix or GoDaddy. Nobody is known to use an `@investment-property-management-tn.com` address.
+  Deleting it means mail to that domain bounces instead of going to a server M&F doesn't control. Recommended:
+  delete, after asking Dan whether anyone ever had an email address on the old domain. In Cloudflare:
+  **M&F's account → Websites → investment-property-management-tn.com → DNS → Records**, the MX record, **Delete**.
+  Leave its two `A` records (`@` and `www` → `192.0.2.1`, proxied): they carry the redirect.
+
+**Check afterwards** (from midgettfite-site):
+```
+bash docs/stories/bridge-worker/check-live.sh
+dig +short m.midgettfite.com; dig +short pop.midgettfite.com      # both print nothing
+```
+All lines `ok`, especially MX, SPF, DMARC, DKIM, `mail.` A and the `privacy`/`ivy`/`jasper` lines.
+- **Done when:** the seven records are gone and `check-live.sh` passes.
+
+### Steps for Steve and Dan (C, D, E, F)
+
+**C. Finish the old domain's transfer (Dan, 1 minute; otherwise it finishes by itself by about 12/5)**
+- [ ] Dan: open the email from Wix about transferring `investment-property-management-tn.com` (sent to the Wix
+  account's address on or after 11/28) and click **Approve** (or "Confirm transfer").
+- [ ] Steve, to confirm: `whois investment-property-management-tn.com | grep -i registrar` shows **Cloudflare**, and
+  M&F's Cloudflare **Domain Registration → Manage Domains** shows it as Active.
+- [ ] Steve: `curl -sI https://www.investment-property-management-tn.com/residential-property-for-rent` still
+  answers `301` to `https://midgettfite.com/residential-property-for-rent`.
+- **Done when:** whois shows Cloudflare and the redirect still works.
+
+**D. Last copy of Wix data (Steve with Dan's login, or Dan, 15 minutes)**
+- [ ] In the Wix dashboard for the old site: **Customers & Leads → Contacts → More Actions → Export** → all
+  contacts → **CSV**.
+- [ ] **Customers & Leads → Forms & Submissions** → each form → **Export** (CSV).
+- [ ] Save both files in M&F's own files (the office's shared folder), **not** in a repo and not on Steve's
+  computer only. Name them like `wix-contacts-2026-12.csv`.
+- **Done when:** the CSVs are in M&F's files and Steve has looked once for anything else worth keeping.
+
+**E. Point Google at midgettfite.com (Steve or the office, 20 minutes)**
+- [ ] **Google Business Profile:** sign in with the Google account that manages the listing, search Google for
+  "Midgett & Fite Realty", click **Edit profile → Contact → Website**, set `https://midgettfite.com`, **Save**.
+  Done when the listing's Website button opens midgettfite.com.
+- [ ] **Search Console:** at search.google.com/search-console, **Add property → Domain → `midgettfite.com`**.
+  Google gives a TXT record; beacon adds it to the `midgettfite.com` zone (Steve's account). The site has no
+  sitemap yet (`/sitemap.xml` is 404 on 11/30), so skip **Sitemaps** for now; Change of Address doesn't need one.
+- [ ] Add the old domain too (**Add property → Domain → `investment-property-management-tn.com`**, its TXT record
+  goes in M&F's account). Then, in the old domain's property: **Settings → Change of address** → pick
+  `midgettfite.com` → **Validate & update**. Google checks the redirects (they already work).
+- **Done when:** the Business Profile shows midgettfite.com and Change of Address says it's in progress.
+
+**F. Finish with Wix (Dan, 5 minutes)**
+- [ ] Now: in Wix, **Domains** (top right, under the account menu) → `midgettfite.com` (the one with the
+  "problem connecting" warning) → **⋯ → Remove from Wix** (or "Remove domain"). This only removes it from Wix's
+  list; the site and email are not affected. Done when Wix's domain list no longer shows it and the warning emails
+  stop.
+- [ ] After C is done: **Account → Billing & Payments → Payment Methods** → the card → **Remove**. (Nothing is due:
+  the site plan is prepaid to 2028 with auto-renew off, and the domain will have left Wix.) Done when no card is
+  on file.
