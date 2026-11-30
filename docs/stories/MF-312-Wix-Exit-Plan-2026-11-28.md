@@ -230,3 +230,14 @@ All lines `ok`, especially MX, SPF, DMARC, DKIM, `mail.` A and the `privacy`/`iv
 - [ ] After C is done: **Account → Billing & Payments → Payment Methods** → the card → **Remove**. (Nothing is due:
   the site plan is prepaid to 2028 with auto-renew off, and the domain will have left Wix.) Done when no card is
   on file.
+
+## Progress, 2026-11-30 (afternoon, coordinator on beacon)
+- **G done** (Steve: "merge PR 9 and delete the DNS records"). In Steve's Found by Ford Cloudflare account, zone
+  `midgettfite.com`, the seven records listed under G were deleted at about 10:38 AM Central: `m` → `www42.wixdns.net`;
+  `email` and `e` → `email.secureserver.net`; `pop` → `pop.secureserver.net`; `webmail` → `webmail.secureserver.net`;
+  `mobilemail` and `pda` → `mobilemail-v01.prod.mesa1.secureserver.net` (all CNAME, not proxied). A full zone export was
+  taken first. To put one back, add the CNAME above. Every other record is unchanged.
+- **Checked:** `check-live.sh`: ALL CHECKS PASSED (site pages, old Wix addresses, MX, SPF, DMARC, DKIM, `mail.` A, privacy,
+  ivy, jasper). `dig` for `m`, `pop`, `email` and `webmail` returns nothing.
+- **Not done:** the old domain's MX → `webmail1.sitebuildit.com` (waits on Dan). The email asking Dan for C and F
+  (approve the transfer, remove `midgettfite.com` from Wix's list) went from Steve at about 10:30 AM.
