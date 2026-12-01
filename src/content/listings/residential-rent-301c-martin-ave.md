@@ -2,7 +2,7 @@
 title: 301C Martin Ave
 category: residential-rent
 status: active
-price: 1200
+price: 1050
 priceUpdated: true
 address: 301C Martin Ave
 city: Lebanon
@@ -30,9 +30,7 @@ photos:
   - /uploads/residential-rent-301c-martin-ave/17.jpg
   - /uploads/residential-rent-301c-martin-ave/01.jpg
   - /uploads/residential-rent-301c-martin-ave/18.jpg
-description: Looking for a comfortable and convenient place to call home? This
-  roomy two-bedroom, 1-bath upstairs apartment offers plenty of living space and
-  storage combined with older home charm. Call 615-444-3136 to schedule a
-  showing. Come and see!
+description: |-
+  Looking for a comfortable and convenient place to call home? This roomy two-bedroom, 1-bath upstairs apartment offers plenty of living space and storage combined with older home charm. Call 615-444-3136 to schedule a showing. Come and see!
 listedDate: 2026-10-12
 ---
