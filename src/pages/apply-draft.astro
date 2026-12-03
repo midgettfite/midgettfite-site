@@ -7,6 +7,8 @@
 // Field names must match FIELDS in worker/apply.js (a test checks the server side).
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
+import { office } from '../lib/site.mjs';
+const site = office();
 
 // Cloudflare's always-passes TEST site key. Swap for the real widget's site key before going live.
 const TURNSTILE_SITE_KEY = '1x00000000000000000000AA';
@@ -24,7 +26,7 @@ const rentals = (await getCollection('listings'))
 
   <div id="apply-done" class="notice ok" hidden>
     <strong>Thank you! Your application was sent to our office.</strong>
-    <p>What happens next: we'll email you an invitation from TransUnion SmartMove for the credit and background check, and we'll ask you for your pay stubs. If you have questions, call us at <a href="tel:+16154443136">(615) 444-3136</a>.</p>
+    <p>What happens next: we'll email you an invitation from TransUnion SmartMove for the credit and background check, and we'll ask you for your pay stubs. If you have questions, call us at <a href={site.tel}>{site.phone}</a>.</p>
   </div>
 
   <form id="apply-form" novalidate>
@@ -45,7 +47,7 @@ const rentals = (await getCollection('listings'))
         <span><strong>I have seen this property in person with one of Midgett &amp; Fite's agents.</strong> <span class="req">*</span><br />
         Driving by doesn't count. Every adult who will live there needs to have toured it.</span></label>
       <div id="showing-first" class="notice warn">
-        We only take applications after a showing. Please call <a href="tel:+16154443136">(615) 444-3136</a> to set one up; we'll be glad to show it to you.
+        We only take applications after a showing. Please call <a href={site.tel}>{site.phone}</a> to set one up; we'll be glad to show it to you.
       </div>
     </section>
 
@@ -225,7 +227,9 @@ const rentals = (await getCollection('listings'))
     box.querySelector('textarea')!.required = r.value === 'yes';
   }));
 
-  const showError = (msg: string) => { errBox.textContent = msg; errBox.hidden = false; errBox.scrollIntoView({ block: 'center' }); };
+  // The Worker's messages say "call the office"; the number comes from Office Details (MF-315), never typed here.
+  const withPhone = (msg: string) => msg.replace('call the office', 'call the office at ' + __OFFICE_PHONE__);
+  const showError = (msg: string) => { errBox.textContent = withPhone(msg); errBox.hidden = false; errBox.scrollIntoView({ block: 'center' }); };
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -250,9 +254,9 @@ const rentals = (await getCollection('listings'))
         window.scrollTo({ top: 0 });
         return;
       }
-      showError(json.error || 'Something went wrong. Please call the office at (615) 444-3136.');
+      showError(json.error || 'Something went wrong. Please call the office.');
     } catch {
-      showError('Something went wrong. Please call the office at (615) 444-3136.');
+      showError('Something went wrong. Please call the office.');
     }
     submit.disabled = false;
     submit.textContent = 'Send my application';

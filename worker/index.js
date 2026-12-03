@@ -43,7 +43,7 @@ export default {
         return json(await handleApply(request, env));
       } catch (err) {
         if (err instanceof ApplyError) return json({ error: err.message }, err.status);
-        return json({ error: 'Something went wrong sending your application. Please call the office at (615) 444-3136.' }, 500);
+        return json({ error: 'Something went wrong sending your application. Please call the office.' }, 500);
       }
     }
     try {

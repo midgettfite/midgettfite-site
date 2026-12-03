@@ -111,7 +111,7 @@ export function validate(form) {
     out[name] = v;
   }
   if (out.seen_in_person !== 'yes') {
-    throw new ApplyError(400, 'We can only take an application after you have seen the property in person with one of our agents. Please call (615) 444-3136 to set up a showing.');
+    throw new ApplyError(400, 'We can only take an application after you have seen the property in person with one of our agents. Please call the office to set up a showing.');
   }
   if (out.agree !== 'yes') throw new ApplyError(400, 'Please read and agree to the terms.');
   for (const k of ['smoker', 'pets', 'convicted']) {
@@ -149,13 +149,13 @@ export async function verifyTurnstile(token, secret, ip, fetchImpl = fetch) {
   return out.success === true;
 }
 
-const NOT_SET_UP = 'The online application is not set up yet. Please call the office at (615) 444-3136.';
-const NOT_SENT = "We couldn't send your application just now. Nothing was sent. Please try again later, or call the office at (615) 444-3136.";
+const NOT_SET_UP = 'The online application is not set up yet. Please call the office.';
+const NOT_SENT = "We couldn't send your application just now. Nothing was sent. Please try again later, or call the office.";
 
 export async function handleApply(request, env, fetchImpl = fetch) {
   if (request.method !== 'POST') throw new ApplyError(405, 'Use POST.');
   if (env.APPLY_ENABLED !== 'true') {
-    throw new ApplyError(503, "Online applications aren't open yet. Please call the office at (615) 444-3136.");
+    throw new ApplyError(503, "Online applications aren't open yet. Please call the office.");
   }
   if (!env.TURNSTILE_SECRET || !env.JASPER_APPLY_URL || !env.JASPER_ACCESS_CLIENT_ID || !env.JASPER_ACCESS_CLIENT_SECRET) {
     throw new ApplyError(503, NOT_SET_UP);

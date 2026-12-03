@@ -167,3 +167,15 @@ test('the draft page is not in the navigation and is not indexed', async () => {
   assert.doesNotMatch(base, /apply/);
   assert.match(page, /<Base [^>]*noindex/);
 });
+
+// MF-315: the office phone lives only in src/site-content/office.yml (staff change it in the editor). The Worker can't
+// read that file, so its messages say "call the office" and the application page adds the number (Steve, 12/03).
+test('no office phone number is typed into the Worker or the application page', async () => {
+  const fs = await import('node:fs');
+  for (const f of ['worker/apply.js', 'worker/index.js', 'src/pages/apply-draft.astro']) {
+    const text = fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(text, /444[-. ]?3136|\(615\)/, f);
+  }
+  const page = fs.readFileSync(new URL('../src/pages/apply-draft.astro', import.meta.url), 'utf8');
+  assert.match(page, /__OFFICE_PHONE__/);
+});
