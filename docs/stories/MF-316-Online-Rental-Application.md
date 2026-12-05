@@ -112,9 +112,10 @@ occupants' relationships and birthdates. Every question, why it's there, and 10 
    (questions 2, 4, 5, 7, 8 and 9) and Dan's two calls (question 3: flag or turn back an application with no showing on
    record; question 6: the conviction question). Each has a default they can just OK.
 2. **Steve's choice:** where a finished application goes until Jasper can take one (the new row above).
-3. **No preview link to show them.** Cloudflare's preview build fails on this PR, as it has on every website PR (#1 to #4),
-   while builds of main pass. So it's the preview-build setup, not this form. Until that's fixed, Jeneva and Dan review
-   the summary PDF, which lists every question.
+3. **Preview link: fixed 12/05, not yet on this PR.** Preview builds had failed on every website PR (#1 to #4) because
+   `npx wrangler preview` needs a `previews` block in `wrangler.jsonc`; PR #11 added it (merged 12/05) and its own preview
+   built. PR #4 gets a link once it's updated from main (merge main into `scout/online-application`); the link appears on
+   the PR's Workers Builds check. A preview has no secrets, so the staff `/api/*` doesn't work there. Until then, Jeneva and Dan review the summary PDF, which lists every question.
 
 **Next step:** put the summary PDF in front of Jeneva and Dan on the board, with the defaults. When they've answered, it goes to To do: their changes to the form, then the beacon setup
 (Turnstile, email or Jasper, `/apply`).
