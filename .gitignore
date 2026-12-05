@@ -4,3 +4,6 @@ dist/
 .DS_Store
 .dev.vars
 .wrangler/
+
+# Claude Code session files for this Mac (settings, launch config, worktrees): never committed
+.claude/
