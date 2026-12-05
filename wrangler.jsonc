@@ -11,5 +11,9 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
-  }
+  },
+  // Preview builds of PR branches run `npx wrangler preview`, which needs this block (empty is fine).
+  // Previews inherit nothing from production: no GITHUB_TOKEN or UPLOAD_KEY, so /api/* doesn't work
+  // in a preview; the public pages and assets (top level, above) do. Preview URLs are public.
+  "previews": {}
 }
