@@ -1,7 +1,7 @@
 ---
 title: 301C Martin Ave
 category: residential-rent
-status: active
+status: sold-leased
 price: 1050
 priceUpdated: true
 address: 301C Martin Ave
